@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver"
   ],
   "timezone": "Europe/Warsaw",
   "schedule": [
@@ -172,6 +173,33 @@
         "minio/minio"
       ],
       "versioning": "regex:^RELEASE\\.(?<major>\\d+)-(?<minor>\\d+)-(?<patch>\\d+)T.*Z$"
+    },
+    {
+      "description": "Our own reusable workflows follow main: pinned, every pipeline change would need a PR in each calling repo. The org SHA policy allows it",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "l2nx/**"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "A hijacked action release is usually found within days: a new version waits a week before a PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "A tag moved to another commit arrives as a digest update of a version we already run; its release date is the old one or set by whoever moved the tag, so minimumReleaseAge cannot hold it: it waits for approval on the Dependency Dashboard",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "dependencyDashboardApproval": true
     }
   ],
   "customManagers": [
